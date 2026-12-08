@@ -105,6 +105,10 @@ the locally computed fragmentation tree, the parameters for the computation,
 and a unique session key to the web services. 
 The only personal data transmitted is your account information (user ID and email address), which is securely sent as a JSON Web Token (JWT).
 
+**Optional third-party service:** If you enable the [BioTransformer option]({{"/gui/#BioTransformer" | relative_url }}) `Look up biotransformations in online HMDB` (CLI: `--useDB`) when creating a custom database, SIRIUS sends the first block of the InChIKey (the 2D skeleton) of every input structure and of every predicted intermediate metabolite to the HMDB database server operated by the BioTransformer authors. 
+This server is not part of the SIRIUS web services, and our data handling policies do not apply to it. 
+The option is disabled by default.
+
 #### How is it ensured that only I can fetch the results of my computation jobs? {#fetching-results}
 Every time you start SIRIUS on your local computer, it generates a unique session key used to submit computation jobs to the server. 
 This key is never stored and exists only in system memory during the session. 
@@ -115,9 +119,23 @@ If a client with a specific session key loses its connection to the server for m
 #### What kind of statistics are collected? {#statistics}
 We only track the number, duration, and type of computation jobs to ensure our infrastructure scales appropriately.
 
+#### Software bill of materials (SBOM) {#sbom}
+Each SIRIUS release includes a software bill of materials, `sbom.cdx.json` ([CycloneDX](https://cyclonedx.org/)), listing all shipped components including the bundled Java runtime. Next to it, `vex.openvex.json` ([OpenVEX](https://openvex.dev/)) lists known vulnerabilities that do not affect SIRIUS, with the reason. Both files are in the top-level folder of the installation and can be [downloaded with each release](https://github.com/sirius-ms/sirius/releases/latest).
+
+
+## Remote access to the SIRIUS API {#remote-api}
+SIRIUS runs a local service that provides the [REST API]({{"/quick-start/#API" | relative_url }}) used by the GUI, scripts and SDKs. Since SIRIUS 6.6, this service accepts connections from the same computer only. Earlier versions listened on all network interfaces.
+
+To reach the API from another computer or from outside a container or VM, change the address the service listens on:
+- command line: `sirius rest --address 0.0.0.0 -p <port>`
+- environment variable: `SERVER_ADDRESS=0.0.0.0`
+
+`0.0.0.0` means all network interfaces. You can also give the address of one specific interface.
+
+**Security note:** The API is served over unencrypted HTTP. Unlike the connection to the [SIRIUS web services](#security), it is not protected by TLS. Only expose it inside trusted networks (for example a private container network or behind a firewall). If it must be reached across untrusted networks, put it behind a TLS-terminating reverse proxy or an SSH tunnel.
 
 ## SIRIUS workspace - Configs, Logs and Caches {#SIRIUS-workspace}
-SIRIUS stores its configuration files, logs and caches in the SIRIUS workspace directory at `<USER_HOME>/.sirius-<X.Y>`, where `X` and `Y` are the **major** and **minor** version numbers of SIRIUS. 
+SIRIUS stores its configuration files, logs and caches in the SIRIUS workspace directory at `<USER_HOME>/.sirius-<X.Y>`, where `X` and `Y` are the **major** and **minor** version numbers of SIRIUS. A different workspace can be set with the environment variable `SIRIUS_WORKSPACE`; the directory is created if it does not exist.
 When using SIRIUS in virtual machines (VMs) or containers, it is advisable to persist this directory to retain configurations and benefit from performance improvements due to structure database caching. 
 In versions **prior to 5.7**, this directory also served as the default location for custom databases. 
 Starting with version 5.7, custom databases can be stored in any directory on the system.
@@ -129,7 +147,7 @@ Starting with version 5.7, custom databases can be stored in any directory on th
   * **version** - database version file
 * **custom.config** - configuration file for overriding default parameters in CLI and GUI 
   (see, [config tool]({{"/cli/" | relative_url }}))
-* **logging.properties** - SIRIUS logging configuration file
+* **logging.properties** - logging configuration file. It sets the log levels of SIRIUS and of all libraries it uses (e.g. Spring, Tomcat). A log file location set here takes precedence over the default.
 * **sirius.properties** - SIRIUS configuration file
 * **version** - SIRIUS version that created this content
 * **sirius.log.0** - log file
@@ -137,6 +155,14 @@ Starting with version 5.7, custom databases can be stored in any directory on th
 * **sirius.log.2** - log file
 * ...
 
+SIRIUS writes its log files (`sirius.log.*`) into the workspace it runs with, including a workspace set with `SIRIUS_WORKSPACE`.
+
+### Temporary files {#temp-files}
+SIRIUS keeps temporary files (temporary projects, LC-MS preprocessing data and copies of imported files) on disk:
+- **Linux:** `$TMPDIR/sirius` if `TMPDIR` is set, otherwise `~/.cache/sirius/tmp` (or `$XDG_CACHE_HOME/sirius/tmp`). SIRIUS does not use `/tmp`, which many distributions keep in memory, so large imports could use up the RAM.
+- **Windows and macOS:** a `sirius` folder in the system's temporary directory.
+
+To use a different location, set the property `io.sirius-ms.temp.location`, either in `sirius.properties` or as a Java option (`-Dio.sirius-ms.temp.location=/path`). Temporary files that a crashed or killed SIRIUS left behind are removed at the next start; temporary projects are removed after a week without use.
 
 ## Release Policy {#realese-policy}
 SIRIUS and its backend (web service) follow a “rolling release” strategy with semantic versioning. Updates and bug fixes are deployed as soon as they are stable, sometimes even for a single bug fix. 

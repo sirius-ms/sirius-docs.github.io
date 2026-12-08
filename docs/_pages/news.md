@@ -3,7 +3,32 @@ permalink: /news/
 title: "What's new in SIRIUS"
 ---
 
-## What's new in SIRIUS 6.5.4 {#SIRIUS-653}
+## What's new in SIRIUS 6.6 {#SIRIUS-66}
+[Read the full changelog (2026-11-27) here.]({{ "/changelog/#660-2026-11-27" | relative_url }})
+
+<img src="{{ '/assets/features/intensity_filter.png' | relative_url }}" alt="SIRIUS feature: Filter by MS1 intensity" style="float: left; margin-right: 20px; width: 200px; max-width: 30%;">
+[**Filter and sort by MS1 intensity:**]({{ "/gui/#filter-dialog" | relative_url }}) Focus on your most abundant features. Set a minimum peak height or peak area, either in raw counts or as a percentage of the strongest feature in the same run, and sort the feature list by intensity. Runs tagged as blank don't count towards a feature's intensity. You can also type a bare m/z value into the search bar to find features by precursor mass.
+<div style="clear: both;"></div> 
+
+<img src="{{ '/assets/features/compact_project.png' | relative_url }}" alt="SIRIUS feature: Smaller projects" style="float: left; margin-right: 20px; width: 200px; max-width: 30%;">
+[**Smaller projects:**]({{ "/gui/#settings" | relative_url }}) Projects and custom databases now take much less disk space, and parts of large projects open faster. Compact a project created with an earlier version once to repair it. 
+<div style="clear: both;"></div>
+
+<img src="{{ '/assets/features/DDA-DIA.png' | relative_url }}" alt="SIRIUS feature: DIA preprocessing" style="float: left; margin-right: 20px; width: 200px; max-width: 30%;">
+[**DIA and all-ion fragmentation data (beta):**]({{ "/io/#dia-runs" | relative_url }}) SIRIUS can now preprocess LC-MS runs acquired data-independently. Just import your runs as usual: SIRIUS detects DIA acquisition automatically and assigns fragments to their precursors by co-elution, so the rest of the workflow works as for DDA data. Runs that contain only MS/MS spectra are matched to the features of your other runs.
+<div style="clear: both;"></div>
+
+<img src="{{ '/assets/features/custom-db-import.png' | relative_url }}" alt="SIRIUS feature: Improved custom database import" style="float: left; margin-right: 20px; width: 200px; max-width: 30%;">
+[**Improved custom database import:**]({{ "/io/#custom-dbs" | relative_url }}) Import structure tables exported from ChEMBL, the EPA CompTox Dashboard and other tools directly, because common column names are recognized. Structures can be given as SMILES or InChI. Exported databases can be imported again, you can start with an empty database and fill it later, and SIRIUS tells you which structures it could not read. Spectral libraries in MZmine's JSON format can now be imported too, and their collision energy ranges are kept.
+<div style="clear: both;"></div>
+
+<img src="{{ '/assets/features/fragtree.png' | relative_url }}" alt="SIRIUS feature: More accurate fragmentation trees" style="float: left; margin-right: 20px; width: 200px; max-width: 30%;">
+[**Fragmentation trees without isotopes:**]({{ "/methods-background/#fragmentation-trees" | relative_url }}) Isotope peaks in MS/MS spectra are now detected and removed before the fragmentation tree is computed, so they are no longer explained as fragments. Common fragments count towards the tree score again, and fluorinated losses and fragments (for example of PFAS) are scored like their hydrogen counterparts.
+<div style="clear: both;"></div>
+
+
+
+## What's new in SIRIUS 6.5.4 {#SIRIUS-654}
 [Read the full changelog (2026-08-25) here.]({{ "/changelog/#654-2026-08-25" | relative_url }})
 
 <img src="{{ '/assets/features/PFAS.png' | relative_url }}" alt="SIRIUS feature: PFAS detection" style="float: left; margin-right: 20px; width: 200px; max-width: 30%;">

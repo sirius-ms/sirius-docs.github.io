@@ -142,6 +142,7 @@ The `lcms-align` tool enables the import of multiple `.mzML`/`.mzXML` files into
 ```shell
 sirius --input <mzml(s)> --project <projectspace> formulas
 ```
+DIA and all-ion fragmentation runs, as well as runs with MS/MS spectra only, are detected and processed automatically; no extra option is needed (beta, see [DIA and all-ion fragmentation data]({{"/io/#dia-runs" | relative_url }})).
 
 If you want to perform feature detection **without alignment**, you need to use the `lcms-align` tool with the `--no-align` option:
 
@@ -270,6 +271,7 @@ The `zodiac` tool is executed after the `formulas` tool:
 ```shell
 sirius --input <input> --project <projectspace> formulas -c 50 zodiac
 ```
+ZODIAC needs features of one ion mode. If a project contains features of both ion modes, ZODIAC only scores the features of one ion mode, skips the others and reports this as a warning. To score all features, process positive and negative mode data in separate projects.
 
 We recommend to increase the maximum number of
 formula candidates (`-c`) retained after running the `formulas` tool.

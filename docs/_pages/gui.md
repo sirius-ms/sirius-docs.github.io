@@ -83,6 +83,8 @@ When importing multiple `.mzml` (or `.mzxml`) at once, an import dialog will ope
 - **Blank:** Defines background for background subtraction
 - **Pooled QC:** Used for alignment but not for fold change computation
 
+DIA and all-ion fragmentation runs are detected and handled automatically, and runs with MS/MS spectra only are assigned to the features of the other runs (beta, see [DIA and all-ion fragmentation data]({{"/io/#dia-runs" | relative_url }})).
+
 {% capture fig_img %}
 ![Foo]({{ "/assets/images/import.png" | relative_url }})
 {% endcapture %}
@@ -98,9 +100,10 @@ LC-MS runs are [pre-processed automatically]({{ "/io/#lcms-runs" | relative_url 
 
 To sort the feature list, use right-click to open the <span style="color:#d40f57">**[sort]**</span> dialog below.
 
-<img src="{{ "/assets/images/sort-filter.png" | relative_url }}" height="300" width="300">
+<img src="{{ "/assets/images/sort-filter.png" | relative_url }}" width="400">
 
-You can sort aligned features by retention time (RT), mass, name, ID or confidence score (if available). At the bottom of
+You can sort aligned features by retention time (RT), mass, name, ID, confidence score (if available) or MS1 intensity. To sort by intensity, choose `Order by intensity` and then `Peak height (apex)` or `Peak area (AUC)`. 
+At the bottom of
 this dialog, you can select the confidence mode (approximate or exact) to be displayed and 
 used for sorting. For more details, see the [confidence modes]({{ "/methods-background/#confidence-score-modes" | relative_url }}) section.
 
@@ -110,21 +113,23 @@ By default, the feature list is filtered to hide MS1-only, poor-quality, and mul
 For fine-grained filter control, enter criteria directly into the smart query bar <span style="color:#d40f57">**[3]**</span> located above the feature list or use the `Filter configuration` dialog. Manual panel filters and typed search queries merge into a single filter.
 The smart query bar offers auto-complete suggestions <span style="color:#d40f57">**[4]**</span> for fields, operators, and known values (e.g., adduct spellings, lipid class abbreviations, compound class ontologies, and tags), along with syntax instructions. Press `Enter` to apply.  You can invert your filter  <span style="color:#d40f57">**[6]**</span> to display non-matching features, or copy your current query to the clipboard <span style="color:#d40f57">**[5]**</span>.
 
+Typing a number without a field name (e.g. `301.14`) also finds features by precursor m/z. The search window depends on how many decimals you type: `301` matches 300.5 to 301.5, `301.1` matches ±0.05, and `301.14` matches ±0.005, but never narrower than 10 ppm. To filter by MS1 intensity, use the fields `intensity.apex` (peak height) and `intensity.auc` (peak area) in raw counts, or `intensity.apexPercent` and `intensity.aucPercent` in percent of the strongest feature of the run, e.g. `intensity.apexPercent:[10 TO *]`.
+
 The search index builds automatically during [data import]({{ "/gui/#data-import" | relative_url }}) and can be rebuilt anytime from [Project Settings]({{ "gui/#settings" | relative_url }}) if out of sync. Projects created with older SIRIUS versions automatically migrate and index upon first open.
 
 ### Filter configuration dialog {#filter-dialog}
 
 <img src="{{ "/assets/images/filter-collage.png" | relative_url }}">
 
-- In the `Input` tab <span style="color:#d40f57">**[1]**</span>, aligned features can be filtered by mass range and retention time range, as well as by specific detected adducts. 
+- In the `Input` tab <span style="color:#d40f57">**[1]**</span>, aligned features can be filtered by mass range <span style="color:#d40f57">**[a]**</span> and retention time range <span style="color:#d40f57">**[b]**</span>, by specific detected adducts <span style="color:#d40f57">**[c]**</span>, and by a minimum MS1 intensity <span style="color:#d40f57">**[d]**</span>. The intensity minimum applies to the peak height or the peak area, either in raw instrument counts (`absolute`, as in the quantification table) or in percent of the most intense feature of the same run (`% of run max`). A feature passes if it reaches the minimum in at least one of the runs it was detected in. Runs tagged as blank are not counted. Features imported from peak lists (e.g. `.mgf`) only have a peak height and are compared with the most intense feature of the whole project; features without a known intensity do not pass the filter.
 - In the `Fold Change` tab <span style="color:#d40f57">**[2]**</span>, you can hide signals that don't exceed a set threshold (e.g., 2x the blank level), effectively eliminating background noise and instrument. This filter requires [sample type assignment]({{"/gui/#lcms-import" | relative_url}}).
 - In the `Data Quality` tab <span style="color:#d40f57">**[3]**</span>, you can refine the preset quality filter.
 - In the `Results` tab <span style="color:#d40f57">**[4]**</span>, you can filter for
-  - confidence score range <span style="color:#d40f57">**[a]**</span>
-  - specific element constraints in the top molecular formula <span style="color:#d40f57">**[b]**</span>
-  - hits in specific structure databases (only if structure database search results are available) <span style="color:#d40f57">**[c]**</span>;  `Candidates to check` allows you to specify the number of top candidates to consider <span style="color:#d40f57">**[d]**</span>
-  - detected lipids <span style="color:#d40f57">**[e]**</span>; three-state selector (only lipids, no lipids, both)
-  - detected PFAS <span style="color:#d40f57">**[f]**</span>; three-state selector (only PFAS, no PFAS, both)
+  - confidence score range <span style="color:#d40f57">**[e]**</span>
+  - specific element constraints in the top molecular formula <span style="color:#d40f57">**[f]**</span>
+  - hits in specific structure databases (only if structure database search results are available) <span style="color:#d40f57">**[g]**</span>;  `Candidates to check` allows you to specify the number of top candidates to consider <span style="color:#d40f57">**[h]**</span>
+  - detected lipids <span style="color:#d40f57">**[i]**</span>; three-state selector (only lipids, no lipids, both)
+  - detected PFAS <span style="color:#d40f57">**[j]**</span>; three-state selector (only PFAS, no PFAS, both)
 
 If required, you can restore the default filter options <span style="color:#d40f57">**[5]**</span>. For all filters, you can also choose to invert the filter <span style="color:#d40f57">**[6]**</span>. Deleting all **non**-matching features from a project is possible in a single step <span style="color:#d40f57">**[7]**</span>.
 
@@ -166,12 +171,13 @@ To import an existing database file, click `Add existing Database` <span style="
 To set up a new one, click `Create custom database` <span style="color:#d40f57">**[2]**</span>. 
 You can also download a curated spectral database <span style="color:#d40f57">**[3]**</span> containing public spectra from GNPS, MassBank, and MsnLib for [spectral library matching](#spectral-library-matching).
 
-Loaded custom databases can be modified using the pencil icon <span style="color:#d40f57">**[4]**</span> or deleted using the minus (-) icon <span style="color:#d40f57">**[5]**</span>. 
-Use the database viewer <span style="color:#d40f57">**[6]**</span> to inspect molecular structures. 
-Export databases as TSV or SDF files—complete with external database links and generated transformation products <span style="color:#d40f57">**[7]**</span>. 
+Loaded custom databases can be modified using the pencil icon <span style="color:#d40f57">**[4]**</span>, e.g. to import more structures and spectra into them, or deleted using the minus (-) icon <span style="color:#d40f57">**[5]**</span>.
+Use the database viewer <span style="color:#d40f57">**[6]**</span> to inspect molecular structures.
+Export databases as TSV or SDF files—complete with external database links and generated transformation products <span style="color:#d40f57">**[7]**</span>. Exported TSV files list SMILES, id and name first, so they can be imported into SIRIUS again.
 Transformation products can be generated for any database using the [BioTransformer integration](#BioTransformer) <span style="color:#d40f57">**[f]**</span> (when creating a new database) or [custom reaction workflows](#reaction-workflows) <span style="color:#d40f57">**[8]**</span>.
 
-To create a custom database, specify an internal SIRIUS display name <span style="color:#d40f57">**[a]**</span> (up to 15 characters), set a file name ending in `.siriusdb` <span style="color:#d40f57">**[b]**</span>, and choose a writable local directory <span style="color:#d40f57">**[c]**</span>. You can adjust the buffer size <span style="color:#d40f57">**[d]**</span> to change memory allocation for structures and spectra (increasing this value is recommended when importing large files on faster machines). Finally, load your data by dropping files or folders into the input region <span style="color:#d40f57">**[e]**</span> or clicking `+` to select them manually.
+To create a custom database, specify an internal SIRIUS display name <span style="color:#d40f57">**[a]**</span> (up to 15 characters), set a file name ending in `.siriusdb` <span style="color:#d40f57">**[b]**</span>, and choose a writable local directory <span style="color:#d40f57">**[c]**</span>. You can adjust the buffer size <span style="color:#d40f57">**[d]**</span> to change memory allocation for structures and spectra (increasing this value is recommended when importing large files on faster machines). 
+Finally, load your data by dropping files or folders into the input region <span style="color:#d40f57">**[e]**</span> or clicking `+` to select them manually, and click `Create database`. You can also create an empty database without any files and fill it later using the pencil icon <span style="color:#d40f57">**[4]**</span>. If `Create database` is disabled, its tooltip tells you what is still missing.
 
 **Please note that you have to be logged in to your SIRIUS account to import custom databases.**
 
@@ -187,6 +193,7 @@ For detailed explanations of all options, please consult the official [BioTransf
   - ...
   - `AllHuman`: Predicts all possible human metabolites from any applicable reaction (oxidation, reduction, deconjugation) at each step.
 - `Number of Reaction Iterations`: allows you to specify the number of transformation steps for the prediction. It is applicable for EC-based, CYP450, Phase II, and Environmental microbial biotransformers. The default value is typically 1.
+- `Look up biotransformations in online HMDB` <span style="color:#d40f57">**[g]**</span>: In addition to the rule-based prediction, look up known biotransformations in the online HMDB database. This database runs on a third-party server operated by the BioTransformer authors, not on the SIRIUS web services. Disabled by default. When enabled, the first block of the InChIKey (the 2D skeleton) of every input structure and of every predicted intermediate metabolite is sent to that server over the internet. **Do not enable this option for confidential structures.** Requires internet access.
 
 ### Reaction Workflows {#reaction-workflows}
 
@@ -356,8 +363,10 @@ For a video tutorial, click [here](https://www.youtube.com/watch?v=_NmHjru4omg).
 #### Advanced settings for molecular formula annotation {#SIRIUS-advanced}
 
 - By default, molecular formula candidates whose theoretical isotope patterns deviate significantly from the measured isotope pattern are discarded. You can disable this setting <span style="color:#d40f57">**[1]**</span> if you suspect poor quality isotope patterns in the input data.
-- If isotopic peaks are present in the input MS2 spectrum, they can
-  either be used for scoring (`SCORE`) or be ignored (`IGNORE`) <span style="color:#d40f57">**[2]**</span>.
+- If isotope peaks are present in the input MS2 spectrum, you can choose how SIRIUS handles them <span style="color:#d40f57">**[2]**</span>:
+  - `FILTER` (default): Isotope peaks are detected and removed before the fragmentation tree is computed, so they are not explained as fragments. A peak is removed only if it matches an isotope step so closely that no fragment formula competes for it. The intensity allowed for the +2 isotope peak depends on the heavy elements (sulfur, chlorine, bromine) the compound may contain. Because `FILTER` is the new default, molecular formula results can differ from SIRIUS 6.5.
+  - `SCORE`: Isotope peaks are used for scoring.
+  - `IGNORE`: Isotope peaks get no special treatment and may be explained as fragments. 
 - You can select the number of molecular formula candidates that will be
   saved <span style="color:#d40f57">**[3]**</span>.
 - Specify the minimum number of molecular formula candidates to store
@@ -422,6 +431,8 @@ ZODIAC enhances *de novo* molecular formula annotation for complete biological d
 
 To use ZODIAC, select both SIRIUS and ZODIAC in the compute panel. This is only possible for [batch computation](#computing-results). 
 To increase the chance of the correct molecular formula candidate to be in the result list, increase the number of reported candidates for SIRIUS.
+
+ZODIAC needs features of one ion mode. If your selection contains features of both ion modes, ZODIAC only scores the features of one ion mode, skips the others and reports this in the log. To score all features, run ZODIAC separately for each ion mode: select only the positive (or negative) features, e.g. using the adduct filter in the [filter dialog](#filter-dialog), and start the computation for each selection.
 
 <span style="color:#d40f57">**!!** Zodiac should not be used for non-biological samples (like standard mixtures) **!!**</span>
 
@@ -893,7 +904,14 @@ You might want to use `Quote strings` <span style="color:#d40f57">**[7]**</span>
 
 ### Feature based molecular networking (FBMN) export {#FBMN-export}
 
-TODO
+Click `FBMN Export` in the toolbar to export your project for [GNPS Feature-Based Molecular Networking](https://ccms-ucsd.github.io/GNPSDocumentation/featurebasedmolecularnetworking/). SIRIUS writes two files: an MGF file with the MS/MS spectra and a quantification table (CSV) with the abundance of each feature in each sample. Upload both to GNPS.
+
+- `Include MS1?`: Also write MS1 spectra into the MGF file.
+- `Ignore MS1-only features?`: Skip features without an MS/MS spectrum.
+- `Merge MS/MS?`: Merge all MS/MS spectra of a feature into one spectrum. `Merge ppm` sets the maximum deviation of peaks to be merged.
+- `External Feature ID?`: Use the feature IDs from the input data instead of the SIRIUS internal IDs.
+
+The quantification table names each sample column after its input file (e.g. `sample01.mzML Peak area`), so GNPS can match it to your metadata table. Quantification information is only available for projects created from LC-MS runs (`.mzML`/`.mzXML`).
 
 ## Settings {#settings}
 
@@ -939,8 +957,12 @@ Add or remove custom adducts for positive and negative ion modes.
 SIRIUS supports using a proxy server to access our webservices by changing `Use Proxy Server` from `NONE` to `SIRIUS` and entering all required information. Your configuration will be tested when you click the save button.
 
 ### Project settings
-Location and size of the currently loaded SIRIUS project. `Compact` your project, e.g. by permanently removing deleted features. `Rebuild Search Index` if out of sync. 
+Shows the location and size of the currently loaded SIRIUS project. If compacting would reclaim significant space, the size is marked with "(compacting is recommended)". `Rebuild Search Index` if it is out of sync.
 
+- `Compact` shrinks the project file by removing space that is no longer used, for example after a lot of recomputation or after deleting features.
+- `Full Compact` compacts the project and also reorganizes its internal data structure for faster access. This mainly helps for projects written with SIRIUS 6.5.4, which can take up much more disk space than needed and open slowly. Other projects improve only little. It reads and writes the whole project, so it takes considerably longer than `Compact` (roughly 20 seconds per GB) and needs as much free disk space as the project currently uses.
+
+Running jobs are canceled before compacting. If you close the progress dialog, compacting continues in the background, and you have to open the project again manually afterwards.
 
 ## Webservice {#webservice}
 

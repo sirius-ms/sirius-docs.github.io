@@ -10,19 +10,26 @@ help message, which can be accessed by `sirius <TOOLNAME> -h`.
 
 
 ## Custom database tool {#custom-database-tool}
-The `custom-db` tool enabled the import of custom structure databases and spectral libraries. Read more about the expected file formats [here]({{"/io/#custom-dbs" | relative_url }}).
+The `custom-db` tool enables the import of custom structure databases and spectral libraries. Read more about the expected file formats [here]({{"/io/#custom-dbs" | relative_url }}).
 
-**Structure database from single file** can be imported from a CSV or TSV file:
+**Structure database from single file** can be imported from a tab-separated file (`.tsv` or `.csv`; other separators are not supported):
 ```shell
-sirius custom-db --input <structure.tsv> --name <myStructureDB> --location </some/dir/mydb.siriusdb>
+sirius custom-db create --name <myStructureDB> --location </some/dir/mydb.siriusdb>
+sirius custom-db import --db <myStructureDB> <structure.tsv>
 ```
 
 **Spectral libraries** can be imported from directories or `.zip` files:
 ```shell
-sirius custom-db --input </specDir/> --name <mySpectralDB> --location </some/dir/mydb.siriusdb>
+sirius custom-db create --name <mySpectralDB> --location </some/dir/mydb.siriusdb>
+sirius custom-db import --db <mySpectralDB> </specDir/>
 ```
 The `--name` parameter is optional. If omitted, the db name will be retrieved from the file name given with the mandatory `--location` parameter.
 
+Transformation products can be generated with [BioTransformer]({{"/gui/#BioTransformer" | relative_url }}) during import; 
+see `sirius custom-db import -h` for all options. 
+The option `--useDB` additionally looks up known biotransformations in the online HMDB database on a third-party server (disabled by default). 
+When enabled, the first block of the InChIKey of every input structure and of every predicted intermediate metabolite is sent to that server. 
+**Do not use it for confidential structures.**
 
 
 ## Summary tool {#write-summaries-tool}
@@ -120,4 +127,6 @@ e.g. for [GNPS Feature-Based Molecular Networking](https://ccms-ucsd.github.io/G
 ```shell
 sirius --input <project-space> MGF --merge-ms2 --quant-table <table.csv> --output <spectra.mgf>
 ```
-Please not that quantification information is only available if the source of the project-space was in `.mzml` or `.mzxml` format.
+The quantification table has the columns `row ID`, `row m/z` and `row retention time`, followed by one column per sample, named after the sample's input file (e.g. `sample01.mzML Peak area`), as GNPS expects for sample abundances and metadata groups.
+Please note that quantification information is only available if the source of the project-space was in `.mzml` or `.mzxml` format.
+Precursor charges are written as `CHARGE=1+` or `CHARGE=1-`.

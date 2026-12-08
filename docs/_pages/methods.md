@@ -46,7 +46,9 @@ Once a compound is flagged, fluorine is enabled for its de novo formula annotati
 
 ## Spectral library matching {#spectral-library-search}
 
-SIRIUS 6 allows importing local libraries containing spectral reference data. Supported import formats are `.ms`, `.mgf`, `.msp`, `.mat`, `.txt` (MassBank), `.mb`, `.json` (GNPS, MoNA). Spectra must be annotated with a structure and be centroided.
+SIRIUS 6 allows importing local libraries containing spectral reference data.
+Supported import formats are `.ms`, `.mgf`, `.msp`, `.mat`, `.txt` (MassBank), `.mb`, `.json` (GNPS, MoNA, MZmine).
+Spectra must be annotated with a structure and be centroided.
 Spectral library matching is performed using the cosine score with squared peak intensities, ignoring the precursor peak. SIRIUS supports **identity search**, meaning that library spectra with the same precursor mass (within a given precursor mass deviation) are matched against the query spectrum, and **analog search**, meaning that library spectra with different precursor masses are matched against the query spectrum. We developed a dynamic programming algorithm that computes the modified cosine similarity for analog search in linear time, to efficiently search datasets with thousands of features against large spectral libraries.
 
 To accelerate searches against large spectral libraries containing hundreds of thousands of spectra, we group spectra by molecular structure and adduct type into clusters. Each cluster is represented by the merged spectrum and a 2D molecular structure. We employ an upper-bound search strategy that estimates the maximum possible (modified) cosine similarity for each cluster. Instead of exhaustively scanning the entire library, we first compute these upper bounds. Only clusters whose estimated upper bound exceeds a predefined threshold then proceed to a full similarity calculation for every single spectrum in the cluster. The cluster representatives (merged spectra) are also treated as valid hits and are listed in all result views (e.g. for substructure annotation).
@@ -225,8 +227,8 @@ For these
 experiments, SIRIUS offers a combined isotope and fragmentation
 pattern analysis. However, be aware that SIRIUS assumes that only a single ion species is fragmented in each spectrum; it does not support the analysis of chimeric spectra, where multiple ion species are present simultaneously. 
 
-For Data-Dependent Acquisition (DDA), fragmentation
-spectra contain isotope patterns, which are disturbed through the mass filter, leading to non-trivial modifications of masses and intensities. Currently, SIRIUS does not use these altered isotope patterns in its analysis. Instead, it flags these peaks and ignores them during the optimization process.
+For Data-Dependent Acquisition (DDA), fragmentation spectra contain isotope patterns, which are disturbed through the mass filter, leading to non-trivial modifications of masses and intensities. 
+You can choose how SIRIUS handles isotope peaks in MS/MS spectra in the [advanced settings for molecular formula annotation]({{ "/gui/#SIRIUS-advanced" | relative_url }}). Per default, SIRIUS detects isotope peaks and removes them before computing the fragmentation tree, so they are not explained as fragments.
 
 ## Improved molecular formula identification with ZODIAC {#ZODIAC}
 

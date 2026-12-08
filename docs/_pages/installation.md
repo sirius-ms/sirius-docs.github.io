@@ -7,9 +7,9 @@ In principle, installing SIRIUS is as simple as extracting the downloaded archiv
 The *Java Runtime Environment* (JRE) needed to run SIRIUS is already included.
 
 
-**For Windows/MacOS** we also provide **installer packages** (msi/pkg), which **should be preferred** 
-but may require admin permissions. As we do not pay Microsoft/Apple for certification, 
-you may need to confirm that you want to trust software from an unknown source on Windows/MacOS.
+**For Windows/MacOS** we also provide **installer packages** (msi/pkg), which **should be preferred**
+but may require admin permissions. The installers and the SIRIUS programs are signed, so you should
+normally not need to confirm that you want to trust software from an unknown source on Windows/MacOS.
 
 [Download SIRIUS now.](https://github.com/sirius-ms/sirius/releases/latest)
 The installation should take no more than **10 minutes**.

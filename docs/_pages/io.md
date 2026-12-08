@@ -37,6 +37,7 @@ following meta-information:
     peak)
   - `CHARGE`: Specifies the charge of the ion. Since SIRIUS supports only
     singly charged ions, this value can be either 1+ or 1-.
+  - `ION`, `IONMODE`, `ADDUCT` (any field starting with `ION` or containing `ADDUCT`): Specifies the adduct, e.g. `[M+H]+`. Fields describing the ion source, such as `ION_SOURCE`, are not read as adducts. If such a field cannot be read as an adduct (e.g. `IONIZATION=ESI+`), it is ignored as long as `CHARGE` is given.
   - `MSLEVEL`: Indicates the type of spectrum; it should be 1 for MS spectra and 2 for MS/MS spectra. SIRIUS
     will automatically treat higher values as MS/MS spectra.
 
@@ -60,7 +61,8 @@ END IONS
 ```
 See also the GNPS database for other examples of MGF files.
 
-If neither `NAME` nor `FEATURE_ID` are given in the file (e.g when importing MGF files from MSDIAL), the value of `SCANS` will be used as the feature identifier.
+If `FEATURE_ID` is not given in the file (e.g. when importing MGF files from MS-DIAL), the value of `SCANS` will be used as the feature identifier. If neither `NAME` nor `TITLE` is given, `SCANS` is also used as the feature name.
+
 
 #### SIRIUS MS-Format {#ms-format}
 
@@ -134,21 +136,36 @@ Both in the GUI and CLI, this is done automatically when you import your data. I
 
 Be aware that formula annotation (and thus subsequent tools as well) will additionally consider the "base ionization". For example, if the preprocessing assigns [M+H<sub>2</sub>O+K]+, formula annotation will also consider [M+K]+. However, SIRIUS only displays [M+H<sub>2</sub>O+K]+ as detected adduct for the input data, while [M+K]+ is only part of the results (formula annotation and so on).
 
+#### DIA and all-ion fragmentation data (beta) {#dia-runs}
+
+SIRIUS can also preprocess LC-MS runs acquired data-independently, such as SWATH-type DIA or all-ion fragmentation (AIF, MS<sup>E</sup>). There is nothing to switch on: SIRIUS detects DIA acquisition automatically, separately for each isolation window. A window is treated as DIA if it was measured at least three times within one chromatographic peak; otherwise the run is processed as data-dependent (DDA) data.
+
+For DIA windows, SIRIUS assigns each fragment to the precursors in its isolation window whose MS1 traces it co-elutes with. The result is stored as ordinary MS/MS spectra, so all subsequent steps (formula annotation, structure database search, etc.) work as for DDA data.
+
+<span style="color:#d40f57">**!!**</span> This feature is in beta. As with any DIA data, precursors that co-elute within the same isolation window cannot be fully separated by their elution profiles, so their spectra may still contain fragments of the other compound (see [chimeric spectra]({{"/methods-background/#fragmentation-trees" | relative_url }})). Results are best for acquisitions with narrow isolation windows and short cycle times.
+
+#### Runs with MS/MS spectra only {#ms2-only-runs}
+
+Runs that contain MS/MS spectra but no MS1 scans cannot be preprocessed as chromatograms. Import them together with the MS1 runs of the same experiment: SIRIUS assigns each MS/MS spectrum to the feature with matching precursor m/z and retention time (within 10 seconds). Spectra that match no feature become features of their own, without LC-MS information, if they contain at least three peaks. Retention times are compared directly, so all runs must use the same chromatographic gradient.
+
 ### Custom databases {#custom-dbs}
 
 SIRIUS allows you to import custom structure databases and spectral libraries. Any spectral library you import also functions as a structure database. This means that when you add a spectral library, SIRIUS can leverage both the spectral information and the associated structural data for its analyses.
 
-- **Structure database from single file** can be imported from a CSV or TSV file, where
-  structures are provided in `SMILES` format <span style="color:#d40f57">**[1]**</span>. You can also provide a database `id` and a `name` for the entries. You can import multiple files containing compounds in SMILES format into a single database.
+- **Structure database from single file** can be imported from a tab-separated file (`.tsv` or `.csv`; other separators are not supported), 
+  where structures are provided in `SMILES` (recommended) or `InChI` format in the first column <span style="color:#d40f57">**[1]**</span>. 
+  You can also provide a database `id` and a `name` for the entries. You can import multiple files containing compounds in SMILES format into a single database.
+  If the first line is a header row that names the structure column, columns are read by name instead, in any order. Common column names from other tools are recognized, e.g. `canonical_smiles` and `pref_name` (ChEMBL) or `PREFERRED_NAME` and `DTXSID` (CompTox).
 
 ```
 CN1CCCC1C2=C[N+](=CC=C2)[O-]	id-01	Nicotin
 CN1C=NC2=C1C(=O)N(C(=O)N2C)C	id-03	Caffein
-CN1CCC2=CC3=C(C=C2C1C4C5=C(C6=C(C=C5)OCO6)C(=O)O4)OCO3 id-05 Bicculine
+CN1CCC2=CC3=C(C=C2C1C4C5=C(C6=C(C=C5)OCO6)C(=O)O4)OCO3	id-05	Bicculine
 ```
 
 - **Structure databases** can also be imported from directories or `.zip` files containing SDF files.
-- **Spectral libraries** can be imported from directories or `.zip` files. The supported import formats for spectral data are `.ms`, `.mgf`, `.msp`, `.mat`, `.txt` (MassBank), `.mb`, `.json` (GNPS, MoNA). Spectra must be annotated with a structure and must be centroided.
+- **Spectral libraries** can be imported from directories or `.zip` files. The supported import formats for spectral data are `.ms`, `.mgf`, `.msp`, `.mat`,  `.txt` (MassBank), `.mb`, `.mblib` (MassBank), `.json` (GNPS, MoNA, MZmine). For MZmine libraries, collision energy ranges are kept.
+  Spectra must be annotated with a structure and must be centroided.
 
 ![Custom database import overiew]({{ "/assets/images/custom-db-import_overview.png" | relative_url }})
 
@@ -160,6 +177,8 @@ your SMILES using the [PubChem standardization](https://pubchem.ncbi.nlm.nih.gov
 For efficient searching and annotation, SIRIUS generates fingerprints <span style="color:#d40f57">**[2]**</span> from all imported structures. This enables the software to perform rapid and accurate structure database searches. If a structure is already present in
 SIRIUS' internal structure database, the fingerprint will be downloaded automatically. Otherwise, the fingerprint is computed locally on your computer,
 which may take some time, especially for a large number of structures.
+
+After the import, SIRIUS reports how many structures could not be read, with examples. If none of the structures can be read (e.g. because the first column contains neither SMILES nor InChI), the import fails with that reason and asks whether to keep the empty database.
 
 When reference spectra are provided <span style="color:#d40f57">**[3]**</span>, SIRIUS computes fragmentation trees <span style="color:#d40f57">**[4]**</span> from these spectra. This process allows for efficient substructure annotation, enhancing the utility of the reference data.
 
@@ -174,8 +193,7 @@ This change was implemented to ensure performance for many of the new features a
 You can still generate summaries using the GUI or CLI. To access advanced information or intermediate results (e.g., predicted
 fingerprints) you can use the new API.
 
-For robustness, SIRIUS projects require URL-safe names. This means your project name can only contain letters (a-z, A-Z), numbers (0-9), hyphens (-), and underscores (_). Spaces, dots or other special characters are not permitted.
-
+New projects require URL-safe names: the name may only contain letters, digits, `_` and `-`. Spaces, dots or other special characters are not permitted. Existing project files with other characters in their name (e.g. `name (Copy).sirius`) can still be opened; SIRIUS then uses the name with these characters replaced by `_` while the project is open, and the file keeps its name.
 
 
 ### Summary files {#summary-files}
@@ -207,7 +225,7 @@ project-space is exported, ensuring that the summaries reflect the most current 
 
 All summary files contain the `mappingFeatureId` for each feature. This ID can be used to map your results back to your input data:
 - If no feature ID is given in the input file, a fallback `mappingFeatureId` will be created as `<alignedFeatureId>_<INPUT_FILENAME>`.
-- For `.ms` and `.mgf` files, the `mappingFeatureID` is the `FEATURE_ID` from the input file. 
+- For `.ms` and `.mgf` files, the `mappingFeatureID` is the `FEATURE_ID` from the input file. For `.mgf` files without `FEATURE_ID`, it is the `SCANS` value.
 - For `.mat` and `.msp` files, the `mappingFeatureID` is the `PEAKID` from the input file. (Note: While `PEAKID` is not an official field in `.msp` files, it is recognized and will function as expected.)
 - As `.cef` files do not support feature IDs, the fallback `mappingFeatureID` will be used in the summary file. 
 - For data imported from LCMS runs in `.mzML` and `.mzXML` formats, the detected aligned features are assigned consecutive numbers, that serve as `mappingFeatureID`. If you import older project spaces the consecutive numbering might be missing. In that case, the fallback `mappingFeatureId` is displayed as `<alignedFeatureId>_UNKNOWN`.
@@ -242,6 +260,7 @@ top-ranked molecular formula of this feature. The file includes a column `formul
 original rank of the molecular formula.
 
 The summary provides the confidence scores for both, exact and approximate modes, as well as CSI:FingerID, ZODIAC and SIRIUS scores.
+The column `TanimotoSimilarity` gives the Tanimoto similarity between the predicted fingerprint of the feature and the fingerprint of the structure candidate, as shown in the structure list of the GUI.
 Additionally, the `links` column contains reference links to structure databases containing the identified structure.
 
 

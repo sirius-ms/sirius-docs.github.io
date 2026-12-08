@@ -218,6 +218,10 @@ The openAPI specification and documentation can be viewed in the browser. Start 
 on by clicking the "settings" button and open [http://localhost:8080/](http://localhost:8080/), where 8080 is replaced with your port.
 SIRIUS may be using a different available port. Please check the command line output of the starting SIRIUS: `SIRIUS Service is running on port: [PORT_NUMBER]`.
 
+Since SIRIUS 6.6, the SIRIUS service accepts connections from the same computer only. To reach the API from another computer or from outside a container, start SIRIUS with `--address 0.0.0.0` (for example `sirius rest --address 0.0.0.0 -p 8080`), or set the environment variable `SERVER_ADDRESS=0.0.0.0`.
+
+<span style="color:#d40f57">**!!**</span> The API uses unencrypted HTTP. Open it to other computers only on networks you trust. See [Remote access to the SIRIUS API]({{"/admins/#remote-api" | relative_url }}).
+
 The page should look something like this:
 {% capture fig_img %}
 ![Foo]({{ "/assets/images/swagger-api.png" | relative_url }})
