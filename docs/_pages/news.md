@@ -23,7 +23,7 @@ title: "What's new in SIRIUS"
 <div style="clear: both;"></div>
 
 <img src="{{ '/assets/features/fragtree.png' | relative_url }}" alt="SIRIUS feature: More accurate fragmentation trees" style="float: left; margin-right: 20px; width: 200px; max-width: 30%;">
-[**Fragmentation trees without isotopes:**]({{ "/methods-background/#fragmentation-trees" | relative_url }}) Isotope peaks in MS/MS spectra are now detected and removed before the fragmentation tree is computed, so they are no longer explained as fragments. Common fragments count towards the tree score again, and fluorinated losses and fragments (for example of PFAS) are scored like their hydrogen counterparts.
+[**Improved isotope peak filter:**]({{ "/methods-background/#fragmentation-trees" | relative_url }}) The filter for isotope peaks in MS/MS spectra has been improved and is now on by default, so these peaks are no longer explained as fragments. Common fragments count towards the tree score again, and fluorinated losses and fragments (for example of PFAS) are scored like their hydrogen counterparts.
 <div style="clear: both;"></div>
 
 
