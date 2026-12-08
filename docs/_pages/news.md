@@ -19,14 +19,12 @@ title: "What's new in SIRIUS"
 <div style="clear: both;"></div>
 
 <img src="{{ '/assets/features/custom-db-import.png' | relative_url }}" alt="SIRIUS feature: Improved custom database import" style="float: left; margin-right: 20px; width: 200px; max-width: 30%;">
-[**Improved custom database import:**]({{ "/io/#custom-dbs" | relative_url }}) Import structure tables exported from ChEMBL, the EPA CompTox Dashboard and other tools directly, because common column names are recognized. Structures can be given as SMILES or InChI. Exported databases can be imported again, you can start with an empty database and fill it later, and SIRIUS tells you which structures it could not read. Spectral libraries in MZmine's JSON format can now be imported too, and their collision energy ranges are kept.
+[**Improved custom database import:**]({{ "/io/#custom-dbs" | relative_url }}) No more renaming columns by hand: SIRIUS recognizes common column names, such as those in tables exported from ChEMBL or the EPA CompTox Dashboard. Structures can be given as SMILES or InChI. Exported databases can be imported again, you can start with an empty database and fill it later, and SIRIUS tells you which structures it could not read. Spectral libraries in MZmine's JSON format can now be imported too, and their collision energy ranges are kept.
 <div style="clear: both;"></div>
 
 <img src="{{ '/assets/features/fragtree.png' | relative_url }}" alt="SIRIUS feature: More accurate fragmentation trees" style="float: left; margin-right: 20px; width: 200px; max-width: 30%;">
 [**Improved isotope peak filter:**]({{ "/methods-background/#fragmentation-trees" | relative_url }}) The filter for isotope peaks in MS/MS spectra has been improved and is now on by default, so these peaks are no longer explained as fragments. Common fragments count towards the tree score again, and fluorinated losses and fragments (for example of PFAS) are scored like their hydrogen counterparts.
 <div style="clear: both;"></div>
-
-
 
 ## What's new in SIRIUS 6.5.4 {#SIRIUS-654}
 [Read the full changelog (2026-08-25) here.]({{ "/changelog/#654-2026-08-25" | relative_url }})

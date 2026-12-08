@@ -364,7 +364,7 @@ For a video tutorial, click [here](https://www.youtube.com/watch?v=_NmHjru4omg).
 
 - By default, molecular formula candidates whose theoretical isotope patterns deviate significantly from the measured isotope pattern are discarded. You can disable this setting <span style="color:#d40f57">**[1]**</span> if you suspect poor quality isotope patterns in the input data.
 - If isotope peaks are present in the input MS2 spectrum, you can choose how SIRIUS handles them <span style="color:#d40f57">**[2]**</span>:
-  - `FILTER` (default): Isotope peaks are detected and removed before the fragmentation tree is computed, so they are not explained as fragments. A peak is removed only if it matches an isotope step so closely that no fragment formula competes for it. The intensity allowed for the +2 isotope peak depends on the heavy elements (sulfur, chlorine, bromine) the compound may contain. Because `FILTER` is the new default, molecular formula results can differ from SIRIUS 6.5.
+  - `FILTER` (default): Isotope peaks are detected and removed before the fragmentation tree is computed, so they are not explained as fragments. A peak is removed only if it matches an isotope step so closely that no fragment formula competes for it. The intensity allowed for the +2 isotope peak depends on the heavy elements (sulfur, chlorine, bromine) the compound may contain. Since SIRIUS 6.6, the improved `FILTER` is the default, so molecular formula results can differ from SIRIUS 6.5.
   - `SCORE`: Isotope peaks are used for scoring.
   - `IGNORE`: Isotope peaks get no special treatment and may be explained as fragments. 
 - You can select the number of molecular formula candidates that will be
